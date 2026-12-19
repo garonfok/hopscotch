@@ -1,0 +1,40 @@
+# Compiled binaries
+/hopscotch
+/hopscotch.exe
+/hopscotch.new
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Local test data & runtime artifacts
+/tmp-data/
+/data/
+*.part
+.secret
+metadata.json
+metadata.json.tmp
+
+# Local environment overrides / secrets
+.env
+.env.*
+hopscotch.env
+
+# Go workspace & coverage
+go.work
+go.work.sum
+coverage.txt
+
+# Editor & IDE directories
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db

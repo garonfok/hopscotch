@@ -1,0 +1,32 @@
+[Unit]
+Description=Hopscotch LAN File Drop
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=drop
+Group=drop
+Environment=PORT=8080
+Environment=DATA_DIR=/var/lib/drop
+Environment=RETENTION=24h
+Environment=GOMEMLIMIT=200MiB
+EnvironmentFile=-/etc/default/hopscotch
+ExecStart=/usr/local/bin/hopscotch
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+# If you change DATA_DIR in /etc/default/hopscotch, update ReadWritePaths to match.
+ReadWritePaths=/var/lib/drop
+
+[Install]
+WantedBy=multi-user.target

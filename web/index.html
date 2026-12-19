@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en" data-theme="catppuccin" data-mode="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hopscotch</title>
+  <script>
+    (() => {
+      try {
+        const themes = ["catppuccin", "tokyonight", "dracula", "nord", "gruvbox", "rosepine", "classic"];
+        const savedTheme = localStorage.getItem("hopscotch_theme");
+        const theme = themes.includes(savedTheme) ? savedTheme : "catppuccin";
+        const savedMode = localStorage.getItem("hopscotch_mode") || "auto";
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const effectiveMode = savedMode === "light" || savedMode === "dark"
+          ? savedMode
+          : (prefersDark ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.mode = effectiveMode;
+      } catch {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div id="pin-overlay" class="pin-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <form id="pin-form" class="pin-card">
+      <div class="pin-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+      </div>
+      <h1 id="pin-title">Hopscotch</h1>
+      <p class="pin-sub">Enter the network PIN to access shared files.</p>
+      <input id="pin-input" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" required autofocus>
+      <p id="pin-error" class="pin-error" role="alert"></p>
+      <button type="submit" class="btn-primary">Unlock</button>
+    </form>
+  </div>
+
+  <main id="app" class="app hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"></path>
+            <path d="m7 8 5-5 5 5"></path>
+            <path d="M5 17a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Hopscotch</span>
+      </div>
+
+      <div class="topbar-right">
+        <div id="theme-wrap" class="theme-wrap">
+          <button id="theme-btn" type="button" class="topbar-btn" aria-haspopup="true" aria-expanded="false" aria-controls="theme-popover" title="Change colorscheme">
+            <span class="theme-dot" aria-hidden="true"></span>
+            <span id="theme-btn-label" class="theme-btn-label">Catppuccin</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div id="theme-popover" class="theme-popover hidden" role="dialog" aria-label="Appearance settings">
+            <div class="popover-section">
+              <div class="popover-title">Mode</div>
+              <div id="mode-segment" class="mode-segment" role="group" aria-label="Color mode">
+                <button type="button" class="mode-seg-btn" data-mode-pref="auto" aria-pressed="false">Auto</button>
+                <button type="button" class="mode-seg-btn" data-mode-pref="light" aria-pressed="false">Light</button>
+                <button type="button" class="mode-seg-btn" data-mode-pref="dark" aria-pressed="false">Dark</button>
+              </div>
+            </div>
+
+            <div class="popover-section">
+              <div class="popover-title">Colorscheme</div>
+              <div id="scheme-list" class="scheme-list" role="radiogroup" aria-label="Colorscheme">
+                <button type="button" class="scheme-item" role="radio" data-scheme="catppuccin" aria-checked="true">
+                  <span class="scheme-swatches" aria-hidden="true">
+                    <span style="background:#1e1e2e"></span>
+                    <span style="background:#cba6f7"></span>
+                    <span style="background:#a6e3a1"></span>
+                  </span>
+                  <span class="scheme-name">Catppuccin</span>
+                  <span class="scheme-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="scheme-item" role="radio" data-scheme="tokyonight" aria-checked="false">
+                  <span class="scheme-swatches" aria-hidden="true">
+                    <span style="background:#1a1b26"></span>
+                    <span style="background:#7aa2f7"></span>
+                    <span style="background:#9ece6a"></span>
+                  </span>
+                  <span class="scheme-name">Tokyo Night</span>
+                  <span class="scheme-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="scheme-item" role="radio" data-scheme="dracula" aria-checked="false">
+                  <span class="scheme-swatches" aria-hidden="true">
+                    <span style="background:#282a36"></span>
+                    <span style="background:#bd93f9"></span>
+                    <span style="background:#50fa7b"></span>
+                  </span>
+                  <span class="scheme-name">Dracula</span>
+                  <span class="scheme-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="scheme-item" role="radio" data-scheme="nord" aria-checked="false">
+                  <span class="scheme-swatches" aria-hidden="true">
+                    <span style="background:#2e3440"></span>
+                    <span style="background:#88c0d0"></span>
+                    <span style="background:#a3be8c"></span>
+                  </span>
+                  <span class="scheme-name">Nord</span>
+                  <span class="scheme-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="scheme-item" role="radio" data-scheme="gruvbox" aria-checked="false">
+                  <span class="scheme-swatches" aria-hidden="true">
+                    <span style="background:#282828"></span>
+                    <span style="background:#fe8019"></span>
+                    <span style="background:#b8bb26"></span>
+                  </span>
+                  <span class="scheme-name">Gruvbox</span>
+                  <span class="scheme-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="scheme-item" role="radio" data-scheme="rosepine" aria-checked="false">
+                  <span class="scheme-swatches" aria-hidden="true">
+                    <span style="background:#191724"></span>
+                    <span style="background:#c4a7e7"></span>
+                    <span style="background:#eb6f92"></span>
+                  </span>
+                  <span class="scheme-name">Rosé Pine</span>
+                  <span class="scheme-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="scheme-item" role="radio" data-scheme="classic" aria-checked="false">
+                  <span class="scheme-swatches" aria-hidden="true">
+                    <span style="background:#18181c"></span>
+                    <span style="background:#2997ff"></span>
+                    <span style="background:#22c55e"></span>
+                  </span>
+                  <span class="scheme-name">Classic</span>
+                  <span class="scheme-check" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="mode-toggle" type="button" class="topbar-btn topbar-icon-btn" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <div class="status-pill" id="status-pill" title="Live connection status">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text">Live</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="drop-section">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop files or folders here, or click to select files">
+        <input id="file-input" type="file" multiple hidden>
+        <div class="drop-content">
+          <div class="drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4"></path>
+              <path d="m7 9 5-5 5 5"></path>
+              <path d="M20 16.5v1.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.5"></path>
+            </svg>
+          </div>
+          <p class="drop-title">Drop files or folders here</p>
+          <p class="drop-hint">or <span class="drop-browse">choose from this device</span></p>
+        </div>
+      </div>
+
+      <div class="expiry-bar" aria-label="Upload expiration settings">
+        <div class="expiry-row">
+          <div class="expiry-label">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+            <span>Auto-delete next upload after</span>
+          </div>
+
+          <div id="expiry-presets" class="expiry-presets" role="group" aria-label="Expiration duration">
+            <button type="button" class="preset-btn" data-ttl="1h" aria-pressed="false">1 hour</button>
+            <button type="button" class="preset-btn active" data-ttl="24h" aria-pressed="true">1 day</button>
+            <button type="button" class="preset-btn" data-ttl="168h" aria-pressed="false">1 week</button>
+            <button type="button" class="preset-btn preset-custom" data-ttl="custom" aria-pressed="false">
+              <span>Custom</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="custom-ttl" class="custom-ttl hidden">
+          <label class="custom-ttl-label" for="custom-ttl-value">Keep for</label>
+          <div class="custom-ttl-inputs">
+            <input id="custom-ttl-value" class="ttl-number" type="number" inputmode="numeric" min="1" step="1" value="6" aria-label="Custom duration amount">
+            <div class="select-wrap">
+              <select id="custom-ttl-unit" class="ttl-unit" aria-label="Custom duration unit">
+                <option value="m">minutes</option>
+                <option value="h" selected>hours</option>
+                <option value="d">days</option>
+                <option value="w">weeks</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </div>
+          <span id="custom-ttl-hint" class="custom-ttl-hint"></span>
+        </div>
+      </div>
+
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+    </section>
+
+    <section id="uploads-section" class="uploads-section hidden" aria-label="Active uploads">
+      <div class="section-header">
+        <h2>Uploading</h2>
+      </div>
+      <ul id="uploads-list" class="file-list"></ul>
+    </section>
+
+    <section class="files-section" aria-label="Waiting files">
+      <div class="section-header">
+        <h2>Waiting <span id="file-count" class="count-badge">0</span></h2>
+      </div>
+      <div id="empty-state" class="empty-state">
+        <p>Nothing waiting right now.</p>
+        <p class="empty-sub">Files dropped here appear live on every device on your LAN.</p>
+      </div>
+      <ul id="files-list" class="file-list"></ul>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
